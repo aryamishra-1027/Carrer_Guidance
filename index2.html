@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Analog Showdown (Non-Participants) — Digital Attendance</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --input-bg: #0f172a;
+      --input-border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    input.uppercase {
+      text-transform: uppercase;
+    }
+
+    .camera-box {
+      background: #0f172a;
+      border: 1px dashed var(--input-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 18px 0;
+      text-align: center;
+    }
+
+    .camera-box.verified {
+      border-style: solid;
+      border-color: rgba(34, 197, 94, 0.5);
+      background: var(--success-bg);
+    }
+
+    .camera-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .camera-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    #videoPreview {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .status-banner.error {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .status-banner.warning {
+      display: block;
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+
+    .verified-pill {
+      display: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #86efac;
+    }
+
+    .pass-screen {
+      display: none;
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .pass-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      border: 2px solid var(--success);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .pass-screen h2 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      color: #bbf7d0;
+    }
+
+    .pass-screen p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .pass-details {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      font-size: 0.86rem;
+    }
+
+    .pass-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .pass-row:last-child {
+      border-bottom: none;
+    }
+
+    .pass-row span:first-child {
+      color: var(--muted);
+    }
+
+    .pass-row span:last-child {
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <div class="badge" id="eventBadge">Dept. of ECE • NIE Mysuru</div>
+      <h1 id="pageTitle">ECE Analog Showdown</h1>
+      <p id="pageSubtitle">Non-Participants / Audience Attendance Portal</p>
+    </div>
+
+    <div id="statusBanner" class="status-banner" role="alert"></div>
+
+    <!-- Attendance Form -->
+    <form id="attendanceForm" novalidate>
+      <input type="hidden" id="eventField" name="event" value="Analog_Showdown_NonParticipants" />
+      <input type="hidden" id="cameraVerifiedField" name="cameraVerified" value="No" />
+
+      <div class="field">
+        <label for="usn">USN *</label>
+        <input
+          type="text"
+          id="usn"
+          name="usn"
+          class="uppercase"
+          placeholder="e.g. 4NI25EC021"
+          autocomplete="off"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="name">Full Name *</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="email">College / Personal Email *</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="name@nie.ac.in"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="semester">Semester *</label>
+          <select id="semester" name="semester" required>
+            <option value="" disabled selected>Select</option>
+            <option value="1">1st Sem</option>
+            <option value="2">2nd Sem</option>
+            <option value="3">3rd Sem</option>
+            <option value="4">4th Sem</option>
+            <option value="5">5th Sem</option>
+            <option value="6">6th Sem</option>
+            <option value="7">7th Sem</option>
+            <option value="8">8th Sem</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="section">Section *</label>
+          <select id="section" name="section" required>
+            <option value="" disabled selected>Select</option>
+            <option value="A">Section A</option>
+            <option value="B">Section B</option>
+            <option value="C">Section C</option>
+            <option value="D">Section D</option>
+            <option value="NA">N/A</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="branch">Branch *</label>
+        <select id="branch" name="branch" required>
+          <option value="ECE" selected>ECE</option>
+          <option value="EEE">EEE</option>
+          <option value="CSE">CSE</option>
+          <option value="ISE">ISE</option>
+          <option value="AIML">AIML</option>
+          <option value="ME">ME</option>
+          <option value="CV">CV</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+
+      <!-- Mandatory Camera Liveness Check -->
+      <div id="cameraBox" class="camera-box">
+        <div class="camera-title">Mandatory Live Presence Check</div>
+        <div class="camera-note" id="cameraNote">
+          Open your front camera briefly to verify your attendance.
+        </div>
+
+        <video id="videoPreview" autoplay playsinline muted></video>
+
+        <button type="button" id="startCameraBtn" class="btn btn-secondary">
+          Open Camera to Verify
+        </button>
+
+        <button type="button" id="confirmPresenceBtn" class="btn btn-success" style="display:none;">
+          Confirm Live Presence
+        </button>
+
+        <div id="verifiedPill" class="verified-pill">
+          &#10003; Live Presence Verified
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-primary" disabled>
+        Submit Attendance
+      </button>
+
+      <div class="footer-note">
+        One submission per device and USN. Keep this page open until confirmation appears.
+      </div>
+    </form>
+
+    <!-- Confirmation / Device-Locked Screen -->
+    <section id="passScreen" class="pass-screen">
+      <div class="pass-icon">&#10003;</div>
+      <h2 id="passHeading">Attendance Marked</h2>
+      <p id="passSubtext">Your response has been recorded and this device is now locked for this session.</p>
+
+      <div class="pass-details">
+        <div class="pass-row">
+          <span>Session</span>
+          <span id="passEvent">—</span>
+        </div>
+        <div class="pass-row">
+          <span>USN</span>
+          <span id="passUsn">—</span>
+        </div>
+        <div class="pass-row">
+          <span>Name</span>
+          <span id="passName">—</span>
+        </div>
+        <div class="pass-row">
+          <span>Recorded At</span>
+          <span id="passTime">—</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="livenessCanvas" width="160" height="120" style="display:none;"></canvas>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzUEB5YDgFe3Ig5Ch6-2po7TxzHW8lF3MN_EzD0n5uNjDVsrYud6XNkf_XSd_W7d-Pnpg/exec";
+    const DEFAULT_EVENT = "Analog_Showdown_NonParticipants";
+    const SESSION_DATE_TAG = "2026_12_05";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeEvent = (urlParams.get("event") || DEFAULT_EVENT)
+      .replace(/[^a-zA-Z0-9_\- ]/g, "")
+      .trim() || DEFAULT_EVENT;
+
+    const STORAGE_KEY = "nie_attendance_lock_" + activeEvent.toLowerCase() + "_" + SESSION_DATE_TAG;
+
+    const form = document.getElementById("attendanceForm");
+    const eventField = document.getElementById("eventField");
+    const cameraVerifiedField = document.getElementById("cameraVerifiedField");
+    const statusBanner = document.getElementById("statusBanner");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const cameraBox = document.getElementById("cameraBox");
+    const cameraNote = document.getElementById("cameraNote");
+    const videoPreview = document.getElementById("videoPreview");
+    const startCameraBtn = document.getElementById("startCameraBtn");
+    const confirmPresenceBtn = document.getElementById("confirmPresenceBtn");
+    const verifiedPill = document.getElementById("verifiedPill");
+    const livenessCanvas = document.getElementById("livenessCanvas");
+
+    const passScreen = document.getElementById("passScreen");
+    const passHeading = document.getElementById("passHeading");
+    const passSubtext = document.getElementById("passSubtext");
+    const passEvent = document.getElementById("passEvent");
+    const passUsn = document.getElementById("passUsn");
+    const passName = document.getElementById("passName");
+    const passTime = document.getElementById("passTime");
+
+    let activeStream = null;
+    let isCameraVerified = false;
+
+    eventField.value = activeEvent;
+    if (activeEvent !== DEFAULT_EVENT) {
+      document.getElementById("pageTitle").textContent = activeEvent.replace(/_/g, " ");
+    }
+
+    // =========================================================================
+    // 1. CHECK DEVICE LOCK ON LOAD
+    // =========================================================================
+    (function checkExistingLock() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const record = JSON.parse(saved);
+          showPassScreen(record, true);
+        }
+      } catch (_) {}
+    })();
+
+    // =========================================================================
+    // 2. CAMERA LIVENESS CHECK
+    // =========================================================================
+    startCameraBtn.addEventListener("click", async () => {
+      clearBanner();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner(
+          "Camera access is unavailable in this browser. Open this link in Chrome or Safari over HTTPS.",
+          "error"
+        );
+        return;
+      }
+
+      startCameraBtn.disabled = true;
+      startCameraBtn.textContent = "Starting Camera...";
+
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 } },
+          audio: false
+        });
+
+        videoPreview.srcObject = activeStream;
+        videoPreview.style.display = "block";
+        await videoPreview.play();
+
+        startCameraBtn.style.display = "none";
+        confirmPresenceBtn.style.display = "block";
+        cameraNote.textContent = "Keep your face visible in frame and tap Confirm Live Presence.";
+      } catch (err) {
+        startCameraBtn.disabled = false;
+        startCameraBtn.textContent = "Retry Camera Access";
+        showBanner(
+          "Camera permission was denied. Allow camera access in your browser site settings and tap Retry.",
+          "error"
+        );
+      }
+    });
+
+    confirmPresenceBtn.addEventListener("click", () => {
+      clearBanner();
+
+      if (!activeStream || videoPreview.readyState < 2 || videoPreview.videoWidth === 0) {
+        showBanner("Camera feed is still initializing. Wait a second and tap Confirm again.", "warning");
+        return;
+      }
+
+      const ctx = livenessCanvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(videoPreview, 0, 0, livenessCanvas.width, livenessCanvas.height);
+      const pixels = ctx.getImageData(0, 0, livenessCanvas.width, livenessCanvas.height).data;
+
+      let totalBrightness = 0;
+      const sampleCount = pixels.length / 4;
+      for (let i = 0; i < pixels.length; i += 4) {
+        totalBrightness += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+      }
+      const avgBrightness = totalBrightness / sampleCount;
+
+      ctx.clearRect(0, 0, livenessCanvas.width, livenessCanvas.height);
+
+      if (avgBrightness < 12) {
+        showBanner(
+          "Camera view appears covered or too dark. Uncover the front camera and tap Confirm again.",
+          "warning"
+        );
+        return;
+      }
+
+      stopCameraStream();
+
+      isCameraVerified = true;
+      cameraVerifiedField.value = "Yes";
+
+      videoPreview.style.display = "none";
+      confirmPresenceBtn.style.display = "none";
+      cameraNote.style.display = "none";
+      verifiedPill.style.display = "block";
+      cameraBox.classList.add("verified");
+
+      submitBtn.disabled = false;
+    });
+
+    function stopCameraStream() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((track) => track.stop());
+        activeStream = null;
+      }
+      videoPreview.srcObject = null;
+    }
+
+    window.addEventListener("beforeunload", stopCameraStream);
+
+    // =========================================================================
+    // 3. FORM SUBMISSION TO GOOGLE APPS SCRIPT
+    // =========================================================================
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearBanner();
+
+      if (!isCameraVerified) {
+        showBanner("Complete the live camera verification before submitting.", "warning");
+        return;
+      }
+
+      const usnInput = document.getElementById("usn");
+      const nameInput = document.getElementById("name");
+      const emailInput = document.getElementById("email");
+      const semesterInput = document.getElementById("semester");
+      const sectionInput = document.getElementById("section");
+      const branchInput = document.getElementById("branch");
+
+      const usn = usnInput.value.trim().toUpperCase();
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const semester = semesterInput.value;
+      const section = sectionInput.value;
+      const branch = branchInput.value;
+
+      if (usn.length < 5 || !/^[A-Z0-9]+$/.test(usn)) {
+        showBanner("Enter a valid USN using letters and numbers only (no spaces).", "error");
+        usnInput.focus();
+        return;
+      }
+
+      if (name.length < 2) {
+        showBanner("Enter your full name.", "error");
+        nameInput.focus();
+        return;
+      }
+
+      if (!email || !email.includes("@")) {
+        showBanner("Enter a valid email address.", "error");
+        emailInput.focus();
+        return;
+      }
+
+      if (!semester || !section || !branch) {
+        showBanner("Select your semester, section, and branch.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting Attendance...";
+
+      const payload = new URLSearchParams({
+        usn,
+        name,
+        email,
+        semester,
+        branch,
+        section,
+        event: activeEvent,
+        cameraVerified: "Yes"
+      });
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: payload
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          const record = {
+            event: result.event || activeEvent,
+            usn: result.usn || usn,
+            name: name,
+            timestamp: result.timestamp || new Date().toLocaleString("en-IN")
+          };
+
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+          } catch (_) {}
+
+          showPassScreen(record, false);
+        } else if (result.status === "duplicate") {
+          showBanner(
+            result.message || "Attendance is already recorded for this USN.",
+            "warning"
+          );
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Attendance";
+        } else {
+          showBanner(
+            result.message || "Could not record attendance. Please try again.",
+            "error"
+          );
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Attendance";
+        }
+      } catch (err) {
+        showBanner(
+          "Network error while reaching the attendance server. Check your internet connection and tap Submit again.",
+          "error"
+        );
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Attendance";
+      }
+    });
+
+    function showPassScreen(record, wasAlreadyLocked) {
+      form.style.display = "none";
+      clearBanner();
+      passScreen.style.display = "block";
+
+      passHeading.textContent = wasAlreadyLocked
+        ? "Attendance Already Recorded"
+        : "Attendance Marked";
+      passSubtext.textContent = wasAlreadyLocked
+        ? "This device has already submitted attendance for this session."
+        : "Your response is saved and this device is now locked for this session.";
+
+      passEvent.textContent = (record.event || activeEvent).replace(/_/g, " ");
+      passUsn.textContent = record.usn || "—";
+      passName.textContent = record.name || "—";
+      passTime.textContent = record.timestamp || "—";
+    }
+
+    function showBanner(message, type) {
+      statusBanner.textContent = message;
+      statusBanner.className = "status-banner " + type;
+      statusBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function clearBanner() {
+      statusBanner.textContent = "";
+      statusBanner.className = "status-banner";
+    }
+  </script>
+</body>
+</html>
